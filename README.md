@@ -63,7 +63,7 @@ We will use Homebrew for MacOS:
 
 3. **Login to the master node and install pre-requisites**
 
-> Choose your Kubernetes version. For my case, i used version `v1.35` but you can use another version if needed.
+> Choose your Kubernetes version. For my case, i used version `v1.37` but you can use another version if needed.
 
 Connecting to master node "master-1"
 ```
@@ -90,10 +90,10 @@ containerd config default /etc/containerd/config.toml
 systemctl restart containerd
 ```
 
-5. **Installing Kubernetes v1.35 components:**
+5. **Installing Kubernetes v1.37 components:**
 ```
-curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.35/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.35/deb/ /' | tee /etc/apt/sources.list.d/kubernetes.list
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.37/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.37/deb/ /' | tee /etc/apt/sources.list.d/kubernetes.list
 apt-get update
 apt-get install -y kubelet kubeadm kubectl
 apt-mark hold kubelet kubeadm kubectl
@@ -252,8 +252,8 @@ kubectl get nodes
 ```
 root@master-1:~# kubectl get nodes
 NAME       STATUS   ROLES           AGE   VERSION
-master-1   Ready    control-plane   28m   v1.35.6
-worker-1   Ready    <none>          45s   v1.35.6
+master-1   Ready    control-plane   28m   v1.37.6
+worker-1   Ready    <none>          45s   v1.37.6
 ```
 
 20. **Label the worker node**
