@@ -147,6 +147,9 @@ sudo chown $(id -u):$(id -g) $HOME/.kube/config
 For root user:
 ```
 export KUBECONFIG=/etc/kubernetes/admin.conf
+mkdir -p $HOME/.kube
+cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
 11. **Login to the worker node and install pre-requisites**
@@ -232,12 +235,36 @@ Run 'kubectl get nodes' on the control-plane to see this node join the cluster.
 ```
 
 
-11. **Install Flannel network plugin (run only on master node):**
+17. **Install Cilium as CNI network plugin (run only on master node):**
+Note: you must install helm client as pre-requisite previosly.
+
 ```
-kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
+helm repo add cilium https://helm.cilium.io/
+helm repo update
+helm install cilium cilium/cilium --version 1.20.0 --namespace kube-system
 ```
 
-12. **Done!**
+18. **Install Cilium CLI on the master node:**
+
+```
+CILIUM_CLI_VERSION=$(curl -s https://raw.githubusercontent.com/cilium/cilium-cli/main/stable.txt)
+CLI_ARCH=amd64
+if [ "$(uname -m)" = "aarch64" ]; then CLI_ARCH=arm64; fi
+
+curl -L --fail --remote-name-all https://github.com/cilium/cilium-cli/releases/download/${CILIUM_CLI_VERSION}/cilium-linux-${CLI_ARCH}.tar.gz{,.sha256sum}
+sha256sum --check cilium-linux-${CLI_ARCH}.tar.gz.sha256sum
+sudo tar xzvfC cilium-linux-${CLI_ARCH}.tar.gz /usr/local/bin
+rm cilium-linux-${CLI_ARCH}.tar.gz{,.sha256sum}
+
+```
+
+19. **Check Cilium installation:**
+
+```
+cilium status --wait
+```
+
+20. **Done!**
 ```
 kubectl get all -A
 
@@ -245,9 +272,7 @@ NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
 service/kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   6m29s
 ```
 
-
-
-19. **Confirm that it’s a healthy, happy cluster! On the master node, run:**
+21. **Confirm that it’s a healthy, happy cluster! On the master node, run:**
 ```
 sudo -i
 ```
@@ -263,7 +288,7 @@ master-1   Ready    control-plane   28m   v1.37.6
 worker-1   Ready    <none>          45s   v1.37.6
 ```
 
-20. **Label the worker node**
+22. **Label the worker node**
 ```
 kubectl label node worker-1 node-role.kubernetes.io/worker=worker
 ```
@@ -272,7 +297,7 @@ kubectl label node worker-1 node-role.kubernetes.io/worker=worker
 node/worker-1 labeled
 ```
 
-21. **Create a test deployment using nginx latest image with four (4) replicas:**
+23. **Create a test deployment using nginx latest image with four (4) replicas:**
 ```
 kubectl create deploy test-deploy --image=nginx --replicas=4
 ```
