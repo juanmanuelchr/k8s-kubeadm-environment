@@ -136,29 +136,20 @@ kubeadm init --pod-network-cidr=10.244.0.0/16
 ```
 
 10. **Setup kubeconfig file:**
+
+From a regular user:
 ```
 mkdir -p $HOME/.kube
-cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
-chown $(id -u):$(id -g) $HOME/.kube/config
-```
-```
-export KUBECONFIG=$HOME/.kube/config
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
-11. **Install Flannel network plugin (run only on master node):**
+For root user:
 ```
-kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
-```
-
-12. **Done!**
-```
-kubectl get all -A
-
-NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
-service/kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   6m29s
+export KUBECONFIG=/etc/kubernetes/admin.conf
 ```
 
-13. **Login to the worker node and install pre-requisites**
+11. **Login to the worker node and install pre-requisites**
 
 Connecting to master node "worker-1"
 ```
@@ -177,21 +168,21 @@ apt-get upgrade
 apt-get install -y apt-transport-https ca-certificates curl
 ```
 
-14. **Repeat steps 4 to 8 for the worker node**
+12. **Repeat steps 4 to 8 for the worker node**
 
-15. **Restart and enable containerd:**
+13. **Restart and enable containerd:**
 ```
 systemctl restart containerd
 systemctl enable containerd
 ```
 
-16. **Enable and start kubelet:**
+14. **Enable and start kubelet:**
 ```
 systemctl enable kubelet
 systemctl start kubelet
 ```
 
-17. **Generate a kubeadm join token:**
+15. **Generate a kubeadm join token:**
 Now, back on the master node, run the following to generate the kubeadm join command you need to run from the worker to, well, join the cluster:
 
 ```
@@ -207,7 +198,7 @@ root@master-1:~# kubeadm token create --print-join-command
 kubeadm join 192.168.252.2:6443 --token xmf7mu.v96hul14bbnhrzce --discovery-token-ca-cert-hash sha256:e6fee5579ce648e4efcf5efce8c86d4c755a1e9bc166f2c7dca94bffd5b377b6 
 ```
 
-18. **Add the worker node to the cluster:**
+16. **Add the worker node to the cluster:**
 And then, back on the worker, run the output that you get on the previous command (kubeadm token create):
 
 ```
@@ -239,6 +230,22 @@ This node has joined the cluster:
 Run 'kubectl get nodes' on the control-plane to see this node join the cluster.
 
 ```
+
+
+11. **Install Flannel network plugin (run only on master node):**
+```
+kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
+```
+
+12. **Done!**
+```
+kubectl get all -A
+
+NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
+service/kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   6m29s
+```
+
+
 
 19. **Confirm that it’s a healthy, happy cluster! On the master node, run:**
 ```
